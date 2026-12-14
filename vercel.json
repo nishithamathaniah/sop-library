@@ -1,5 +1,8 @@
 {
   "rewrites": [
     { "source": "/sb/:path*", "destination": "https://arkvawlxevnwarpfstfx.supabase.co/:path*" }
+  ],
+  "crons": [
+    { "path": "/api/keepalive", "schedule": "17 3 * * *" }
   ]
 }
