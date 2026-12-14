@@ -11,7 +11,11 @@ module.exports = async (req, res) => {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/settings?select=id&limit=1`, {
       headers: { apikey: PUBLISHABLE_KEY },
     });
-    res.status(r.ok ? 200 : 502).json({ ok: r.ok, status: r.status, at: new Date().toISOString() });
+    // A visitor who isn't signed in may read nothing, so the database answers
+    // "not allowed" (401/403). That answer still means it is awake; only a
+    // missing or failing server (5xx, or no answer at all) counts as a problem.
+    const awake = r.status < 500;
+    res.status(awake ? 200 : 502).json({ ok: awake, status: r.status, at: new Date().toISOString() });
   } catch (err) {
     res.status(502).json({ ok: false, error: String(err && err.message || err) });
   }
